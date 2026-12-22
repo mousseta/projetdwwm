@@ -1,0 +1,146 @@
+# =====================================================================
+# FR : docker-compose.yml : les 3 conteneurs de l'environnement
+#        web        -> Apache + PHP : exécute le code du dossier src
+#        db         -> MySQL : contient la base ludotheque
+#        phpmyadmin -> interface web pour voir et modifier la base
+#      Les chemins (../src, ../sql) partent de ce dossier .devcontainer
+# EN : docker-compose.yml: the 3 containers of the environment
+#        web        -> Apache + PHP: runs the code of the src folder
+#        db         -> MySQL: holds the ludotheque database
+#        phpmyadmin -> web interface to view and edit the database
+#      The paths (../src, ../sql) start from this .devcontainer folder
+# =====================================================================
+
+services:
+
+  # -------------------------------------------------------------------
+  # FR : Conteneur 1 : Apache + PHP
+  # EN : Container 1: Apache + PHP
+  # -------------------------------------------------------------------
+  web:
+    # FR : L'image est construite à partir du Dockerfile de ce dossier
+    #      (image officielle php:8.3-apache + l'extension PDO MySQL)
+    # EN : The image is built from the Dockerfile in this folder
+    #      (official php:8.3-apache image + the PDO MySQL extension)
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    volumes:
+      # FR : Tout le dépôt GitHub, pour l'explorateur et le terminal de VS Code
+      # EN : The whole GitHub repository, for the VS Code explorer and terminal
+      - ..:/workspace:cached
+      # FR : Le dossier src est publié par Apache sous /projet :
+      #      src/ludotheque1/liste.html -> http://<adresse du port 80>/projet/ludotheque1/liste.html
+      #      (même chemin qu'avec XAMPP : C:\xampp\htdocs\projet)
+      # EN : The src folder is published by Apache under /projet:
+      #      src/ludotheque1/liste.html -> http://<port 80 address>/projet/ludotheque1/liste.html
+      #      (same path as with XAMPP: C:\xampp\htdocs\projet)
+      - ../src:/var/www/html/projet
+      # FR : Dossier partagé avec MySQL : il contient le "socket" de MySQL.
+      #      Grâce à lui, PHP joint MySQL avec host=localhost, comme sous XAMPP :
+      #      le code des TP ne change pas.
+      # EN : Folder shared with MySQL: it holds the MySQL "socket".
+      #      Thanks to it, PHP reaches MySQL with host=localhost, as with XAMPP:
+      #      the lab code does not change.
+      - mysql-socket:/var/run/mysqld
+
+    # FR : On attend que MySQL soit prêt avant de démarrer Apache
+    # EN : We wait until MySQL is ready before starting Apache
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # -------------------------------------------------------------------
+  # FR : Conteneur 2 : MySQL
+  # EN : Container 2: MySQL
+  # -------------------------------------------------------------------
+  db:
+    # FR : Image officielle MySQL, version 8.4
+    # EN : Official MySQL image, version 8.4
+    image: mysql:8.4
+
+    # FR : Redémarre MySQL s'il s'arrête
+    # EN : Restarts MySQL if it stops
+    restart: unless-stopped
+
+    environment:
+      # FR : Utilisateur root SANS mot de passe, comme dans XAMPP :
+      #      new PDO('mysql:host=localhost;dbname=ludotheque;charset=utf8mb4', 'root', '')
+      #      fonctionne sans modification.
+      #      Acceptable pour un environnement d'apprentissage, jamais en production.
+      # EN : root user WITHOUT a password, as in XAMPP:
+      #      new PDO('mysql:host=localhost;dbname=ludotheque;charset=utf8mb4', 'root', '')
+      #      works without any change.
+      #      Acceptable for a learning environment, never in production.
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      # FR : Fuseau horaire (pour les dates des prêts)
+      # EN : Time zone (for the loan dates)
+      TZ: Europe/Paris
+
+    # FR : Jeu de caractères par défaut : utf8mb4 (les accents s'affichent bien)
+    # EN : Default character set: utf8mb4 (accented letters display correctly)
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+
+    volumes:
+      # FR : Les données de la base sont gardées dans un volume :
+      #      elles survivent à l'arrêt et au redémarrage du Codespace
+      # EN : The database data is kept in a volume:
+      #      it survives when the Codespace is stopped and restarted
+      - mysql-data:/var/lib/mysql
+      # FR : Script(s) d'initialisation : au PREMIER démarrage seulement
+      #      (quand le volume mysql-data est vide), MySQL exécute les fichiers
+      #      .sql du dossier sql, par ordre alphabétique
+      # EN : Initialisation script(s): on the FIRST start only
+      #      (when the mysql-data volume is empty), MySQL runs the .sql files
+      #      of the sql folder, in alphabetical order
+      - ../sql:/docker-entrypoint-initdb.d:ro
+      # FR : Le même dossier partagé que dans "web" : MySQL y crée son socket
+      # EN : The same shared folder as in "web": MySQL creates its socket there
+      - mysql-socket:/var/run/mysqld
+
+    # FR : Test de santé : MySQL est "healthy" quand il répond à un ping.
+    #      "web" attend cet état avant de démarrer.
+    # EN : Health check: MySQL is "healthy" when it answers a ping.
+    #      "web" waits for this state before starting.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  # -------------------------------------------------------------------
+  # FR : Conteneur 3 : phpMyAdmin
+  # EN : Container 3: phpMyAdmin
+  # -------------------------------------------------------------------
+  phpmyadmin:
+    # FR : Image officielle phpMyAdmin
+    # EN : Official phpMyAdmin image
+    image: phpmyadmin:latest
+    restart: unless-stopped
+    environment:
+      # FR : Le serveur MySQL à administrer : le service "db" ci-dessus
+      # EN : The MySQL server to manage: the "db" service above
+      PMA_HOST: db
+      # FR : Connexion automatique avec root, sans mot de passe
+      # EN : Automatic login as root, without a password
+      PMA_USER: root
+      PMA_PASSWORD: ""
+      # FR : Taille maximale des fichiers importés (scripts SQL)
+      # EN : Maximum size of imported files (SQL scripts)
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      db:
+        condition: service_healthy
+
+# ---------------------------------------------------------------------
+# FR : Les volumes nommés (gérés par Docker)
+# EN : The named volumes (managed by Docker)
+# ---------------------------------------------------------------------
+volumes:
+  # FR : Les fichiers de la base MySQL
+  # EN : The MySQL database files
+  mysql-data:
+  # FR : Le dossier du socket MySQL, partagé entre db et web
+  # EN : The MySQL socket folder, shared between db and web
+  mysql-socket:
