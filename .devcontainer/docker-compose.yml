@@ -118,7 +118,17 @@ services:
     # EN : Official phpMyAdmin image
     image: phpmyadmin:latest
     restart: unless-stopped
+    # FR : phpMyAdmin partage le réseau du conteneur web : pour VS Code,
+    #      il est sur localhost:8081, comme le site sur localhost:80.
+    #      Codespaces peut ainsi afficher les deux ports dans l'onglet PORTS.
+    # EN : phpMyAdmin shares the network of the web container: for VS Code,
+    #      it is on localhost:8081, just like the website on localhost:80.
+    #      This way Codespaces can show both ports in the PORTS tab.
+    network_mode: service:web
     environment:
+      # FR : phpMyAdmin écoute sur le port 8081 (le port 80 est pris par Apache)
+      # EN : phpMyAdmin listens on port 8081 (port 80 is used by Apache)
+      APACHE_PORT: 8081
       # FR : Le serveur MySQL à administrer : le service "db" ci-dessus
       # EN : The MySQL server to manage: the "db" service above
       PMA_HOST: db
@@ -130,8 +140,8 @@ services:
       # EN : Maximum size of imported files (SQL scripts)
       UPLOAD_LIMIT: 64M
     depends_on:
-      db:
-        condition: service_healthy
+      - web
+      - db
 
 # ---------------------------------------------------------------------
 # FR : Les volumes nommés (gérés par Docker)

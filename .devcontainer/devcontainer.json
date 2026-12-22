@@ -39,24 +39,36 @@
     // EN : When the Codespace is closed, all the containers are stopped
     "shutdownAction": "stopCompose",
 
-    // FR : Les ports à rendre accessibles depuis le navigateur.
-    //      "web:80"        -> le site (Apache)
-    //      "phpmyadmin:80" -> l'interface phpMyAdmin
-    // EN : The ports to make reachable from the browser.
-    //      "web:80"        -> the website (Apache)
-    //      "phpmyadmin:80" -> the phpMyAdmin interface
-    "forwardPorts": ["web:80", "phpmyadmin:80"],
+    // FR : Fonctionnalités ajoutées au conteneur "web".
+    //      docker-outside-of-docker installe la commande docker et la relie
+    //      au moteur Docker du Codespace : dans le terminal, "docker ps"
+    //      affiche alors les 3 conteneurs (web, db, phpmyadmin).
+    // EN : Features added to the "web" container.
+    //      docker-outside-of-docker installs the docker command and links it
+    //      to the Codespace's Docker engine: in the terminal, "docker ps"
+    //      then shows the 3 containers (web, db, phpmyadmin).
+    "features": {
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+    },
+
+    // FR : Les ports à rendre accessibles depuis le navigateur (onglet PORTS).
+    //      80   -> le site (Apache, conteneur web)
+    //      8081 -> phpMyAdmin (il partage le réseau du conteneur web, voir docker-compose.yml)
+    // EN : The ports to make reachable from the browser (PORTS tab).
+    //      80   -> the website (Apache, web container)
+    //      8081 -> phpMyAdmin (it shares the network of the web container, see docker-compose.yml)
+    "forwardPorts": [80, 8081],
 
     // FR : Le nom affiché dans l'onglet PORTS de VS Code
     // EN : The name shown in the VS Code PORTS tab
     "portsAttributes": {
-        "web:80": {
+        "80": {
             "label": "Site ludothèque (Apache)",
             // FR : Ouvre le site dans un onglet du navigateur au démarrage
             // EN : Opens the website in a browser tab at startup
             "onAutoForward": "openBrowser"
         },
-        "phpmyadmin:80": {
+        "8081": {
             "label": "phpMyAdmin",
             // FR : Affiche une notification (sans ouvrir d'onglet)
             // EN : Shows a notification (without opening a tab)
@@ -78,5 +90,5 @@
 
     // FR : Commande lancée une fois le Codespace prêt : affiche un rappel dans le terminal
     // EN : Command run once the Codespace is ready: shows a reminder in the terminal
-    "postStartCommand": "echo 'Site / Website : PORTS > web 80  |  phpMyAdmin : PORTS > phpmyadmin 80'"
+    "postStartCommand": "echo 'Site / Website : PORTS > 80  |  phpMyAdmin : PORTS > 8081'"
 }
