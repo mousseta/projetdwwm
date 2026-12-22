@@ -8,13 +8,16 @@
 FROM php:8.3-apache
 
 # FR : Outils utiles dans le terminal de VS Code :
-#      git (versionner et pousser sur GitHub), le client mysql (taper du SQL
-#      en ligne de commande), unzip
+#      git (versionner et pousser sur GitHub), git-lfs (le dépôt est
+#      configuré pour Git LFS : sans lui, git push est refusé), le client
+#      mysql (taper du SQL en ligne de commande), unzip
 # EN : Useful tools in the VS Code terminal:
-#      git (version and push to GitHub), the mysql client (type SQL
-#      on the command line), unzip
+#      git (version and push to GitHub), git-lfs (the repository is set up
+#      for Git LFS: without it, git push is refused), the mysql client
+#      (type SQL on the command line), unzip
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip default-mysql-client \
+    && apt-get install -y --no-install-recommends git git-lfs unzip default-mysql-client \
+    && git lfs install --system \
     && rm -rf /var/lib/apt/lists/*
 
 # FR : L'extension PDO MySQL : sans elle, new PDO('mysql:...') échoue

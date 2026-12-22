@@ -47,8 +47,16 @@
     //      docker-outside-of-docker installs the docker command and links it
     //      to the Codespace's Docker engine: in the terminal, "docker ps"
     //      then shows the 3 containers (web, db, phpmyadmin).
+    // FR : "moby": false est obligatoire : l'image php:8.3-apache est basée
+    //      sur Debian 13 (trixie), où la version "Moby" de Docker n'existe pas.
+    //      On installe donc la version officielle de Docker.
+    // EN : "moby": false is required: the php:8.3-apache image is based on
+    //      Debian 13 (trixie), where the "Moby" version of Docker does not exist.
+    //      So we install the official Docker version instead.
     "features": {
-        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {
+            "moby": false
+        }
     },
 
     // FR : Les ports à rendre accessibles depuis le navigateur (onglet PORTS).
