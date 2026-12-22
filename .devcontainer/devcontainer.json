@@ -1,0 +1,82 @@
+// =====================================================================
+// FR : devcontainer.json : la "fiche d'identité" de l'environnement Codespace.
+//      GitHub Codespaces lit ce fichier pour construire la machine de travail.
+//      Ce fichier accepte les commentaires (format JSONC).
+// EN : devcontainer.json: the "ID card" of the Codespace environment.
+//      GitHub Codespaces reads this file to build the work machine.
+//      This file accepts comments (JSONC format).
+// =====================================================================
+{
+    // FR : Nom affiché dans VS Code et dans la liste des Codespaces
+    // EN : Name shown in VS Code and in the list of Codespaces
+    "name": "Ludothèque - PHP / Apache / MySQL",
+
+    // FR : On ne décrit pas un seul conteneur ici : on utilise Docker Compose,
+    //      qui lance plusieurs conteneurs (Apache+PHP, MySQL, phpMyAdmin).
+    //      Le chemin est relatif à ce dossier .devcontainer
+    // EN : We do not describe a single container here: we use Docker Compose,
+    //      which starts several containers (Apache+PHP, MySQL, phpMyAdmin).
+    //      The path is relative to this .devcontainer folder
+    "dockerComposeFile": "docker-compose.yml",
+
+    // FR : Parmi les conteneurs du docker-compose, VS Code s'installe dans "web" :
+    //      le terminal de VS Code sera donc celui du conteneur Apache + PHP
+    // EN : Among the docker-compose containers, VS Code runs inside "web":
+    //      so the VS Code terminal is the one of the Apache + PHP container
+    "service": "web",
+
+    // FR : Les conteneurs à démarrer quand le Codespace s'ouvre
+    // EN : The containers to start when the Codespace opens
+    "runServices": ["web", "db", "phpmyadmin"],
+
+    // FR : Le dossier ouvert dans l'explorateur de VS Code
+    //      (le dépôt GitHub entier est monté à cet endroit, voir docker-compose.yml)
+    // EN : The folder opened in the VS Code explorer
+    //      (the whole GitHub repository is mounted here, see docker-compose.yml)
+    "workspaceFolder": "/workspace",
+
+    // FR : Quand on ferme le Codespace, on arrête tous les conteneurs
+    // EN : When the Codespace is closed, all the containers are stopped
+    "shutdownAction": "stopCompose",
+
+    // FR : Les ports à rendre accessibles depuis le navigateur.
+    //      "web:80"        -> le site (Apache)
+    //      "phpmyadmin:80" -> l'interface phpMyAdmin
+    // EN : The ports to make reachable from the browser.
+    //      "web:80"        -> the website (Apache)
+    //      "phpmyadmin:80" -> the phpMyAdmin interface
+    "forwardPorts": ["web:80", "phpmyadmin:80"],
+
+    // FR : Le nom affiché dans l'onglet PORTS de VS Code
+    // EN : The name shown in the VS Code PORTS tab
+    "portsAttributes": {
+        "web:80": {
+            "label": "Site ludothèque (Apache)",
+            // FR : Ouvre le site dans un onglet du navigateur au démarrage
+            // EN : Opens the website in a browser tab at startup
+            "onAutoForward": "openBrowser"
+        },
+        "phpmyadmin:80": {
+            "label": "phpMyAdmin",
+            // FR : Affiche une notification (sans ouvrir d'onglet)
+            // EN : Shows a notification (without opening a tab)
+            "onAutoForward": "notify"
+        }
+    },
+
+    // FR : Les extensions VS Code installées automatiquement dans le Codespace
+    // EN : The VS Code extensions installed automatically in the Codespace
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                // FR : Aide à la saisie et détection d'erreurs en PHP
+                // EN : Typing help and error detection for PHP
+                "bmewburn.vscode-intelephense-client"
+            ]
+        }
+    },
+
+    // FR : Commande lancée une fois le Codespace prêt : affiche un rappel dans le terminal
+    // EN : Command run once the Codespace is ready: shows a reminder in the terminal
+    "postStartCommand": "echo 'Site / Website : PORTS > web 80  |  phpMyAdmin : PORTS > phpmyadmin 80'"
+}
